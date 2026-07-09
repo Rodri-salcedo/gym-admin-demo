@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Cliente {
+  id                Int            @id @default(autoincrement())
+  codigoCliente     String         @unique
+  fotoUrl           String         @default("")
+  nombreCompleto    String
+  telefono          String         @default("")
+  whatsapp          String         @default("")
+  direccion         String         @default("")
+  fechaNacimiento   DateTime?
+  dpi               String         @default("")
+  correo            String         @default("")
+  genero            String         @default("")
+  fechaRegistro     DateTime       @default(now())
+  estadoManual      String         @default("Activo")
+  observaciones     String         @default("")
+  contactoEmergencia String        @default("")
+  telefonoEmergencia String        @default("")
+  coachId           Int?
+  coach             Coach?         @relation(fields: [coachId], references: [id])
+  inscripciones     Inscripcion[]
+  pagos             Pago[]
+  asistencias       Asistencia[]
+}
+
+model Membresia {
+  id                Int            @id @default(autoincrement())
+  nombre            String
+  duracionDias      Int
+  precio            Float
+  descripcion       String         @default("")
+  estado            String         @default("Activo")
+  tipoMembresia     String         @default("Mensual")
+  accesoActividades String         @default("Todas")
+  observaciones     String         @default("")
+  inscripciones     Inscripcion[]
+}
+
+model Inscripcion {
+  id                Int            @id @default(autoincrement())
+  clienteId         Int
+  membresiaId       Int
+  fechaInicio       DateTime
+  fechaVencimiento  DateTime
+  precioBase        Float
+  descuento         Float          @default(0)
+  recargo           Float          @default(0)
+  totalPagar        Float
+  totalPagado       Float          @default(0)
+  saldoPendiente    Float
+  estadoPago        String         @default("Pendiente")
+  estadoMembresia   String         @default("Activa")
+  tipoMovimiento    String         @default("Inscripcion")
+  usuarioRegistroId Int            @default(1)
+  fechaHoraRegistro DateTime       @default(now())
+  observaciones     String         @default("")
+  cliente           Cliente        @relation(fields: [clienteId], references: [id])
+  membresia         Membresia      @relation(fields: [membresiaId], references: [id])
+  pagos             Pago[]
+}
+
+model Pago {
+  id                Int            @id @default(autoincrement())
+  clienteId         Int
+  inscripcionId     Int
+  fechaPago         DateTime
+  montoPagado       Float
+  metodoPago        String         @default("Efectivo")
+  numeroComprobante String         @default("")
+  fotoComprobanteUrl String        @default("")
+  usuarioRegistroId Int            @default(1)
+  observaciones     String         @default("")
+  fechaHoraRegistro DateTime       @default(now())
+  cliente           Cliente        @relation(fields: [clienteId], references: [id])
+  inscripcion       Inscripcion    @relation(fields: [inscripcionId], references: [id])
+}
+
+model Coach {
+  id                Int            @id @default(autoincrement())
+  fotoUrl           String         @default("")
+  nombreCompleto    String
+  telefono          String         @default("")
+  whatsapp          String         @default("")
+  correo            String         @default("")
+  especialidad      String         @default("")
+  estado            String         @default("Activo")
+  fechaIngreso      DateTime       @default(now())
+  observaciones     String         @default("")
+  clientes          Cliente[]
+  actividades       Actividad[]
+}
+
+model Actividad {
+  id                Int            @id @default(autoincrement())
+  nombreActividad   String
+  coachId           Int?
+  coach             Coach?         @relation(fields: [coachId], references: [id])
+  dias              String         @default("")
+  horaInicio        String         @default("")
+  horaFinalizacion  String         @default("")
+  cupoMaximo        Int            @default(0)
+  estado            String         @default("Activo")
+  descripcion       String         @default("")
+  observaciones     String         @default("")
+  asistencias       Asistencia[]
+}
+
+model Asistencia {
+  id                    Int          @id @default(autoincrement())
+  clienteId             Int
+  actividadId           Int?
+  fecha                 DateTime
+  horaEntrada           String       @default("")
+  estadoMembresiaIngreso String      @default("")
+  observaciones         String       @default("")
+  cliente               Cliente      @relation(fields: [clienteId], references: [id])
+  actividad             Actividad?   @relation(fields: [actividadId], references: [id])
+}
+
+model Usuario {
+  id                Int            @id @default(autoincrement())
+  nombre            String
+  correo            String         @unique
+  rol               String         @default("Admin")
+  estado            String         @default("Activo")
+}
+
+model Configuracion {
+  id                    Int    @id @default(autoincrement())
+  nombreGimnasio        String @default("Gym Admin Demo")
+  logoUrl               String @default("")
+  telefono              String @default("")
+  direccion             String @default("")
+  colorPrincipal        String @default("#1a1a2e")
+  diasPorVencer         Int    @default(5)
+  moneda                String @default("Q")
+  mensajeGeneralWhatsapp String @default("")
+  correoAdministrador   String @default("")
+}
